@@ -1,0 +1,49 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies from requirements.txt
+        run: pip install -r requirements.txt
+
+      - name: Install bandit
+        run: pip install bandit
+
+      - name: Prepare model artifacts for tests
+        run: |
+          mkdir -p models data
+          python scripts/prepare_ci_artifacts.py
+          python ml/train_model.py
+
+      - name: Run pytest
+        run: pytest tests/ -v --tb=short
+
+      - name: Run bandit security scan
+        run: bandit -r backend/ -ll
+
+  docker-build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build docker image
+        run: docker build -t credit-score-explainer:ci .

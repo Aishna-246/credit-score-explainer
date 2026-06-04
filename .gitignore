@@ -1,0 +1,22 @@
+# Model artifacts
+models/*.pkl
+models/**/*.pkl
+
+# Raw dataset (keep folder structure)
+data/raw/*
+!data/raw/.gitkeep
+
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+venv/
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+
+# OS / notebooks
+.DS_Store
+*.ipynb_checkpoints
